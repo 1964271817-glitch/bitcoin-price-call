@@ -1,19 +1,21 @@
+// bitcoin-price-call — make.fun bounty entry
+// Writes the prediction to /output/entry.txt after validating it.
+
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const LINE =
-  "BTC/USD $54,150 at 21:00 WIB Dec 5. After the 14% quantum-scare flush to $50,923 wiped $2.7B of longs in 12 hours, a relief bounce retraces 38% of the $59,365-$50,923 drop to ~$54,150, capped by $55,100 resistance. Wrong if $51,000 support breaks: then $50,000 goes next.";
+const ENTRY =
+  "BTC/USD $53,800 by Dec 5, 21:00 WIB. After the quantum-panic flush to $50,923, a ~34% retracement of the $59,365-$50,923 drop points to $53,800, still below $55,100 resistance. Risk: Fed hike fears and ETF outflows could retest $51,000 support.";
 
-// The gate only accepts 1-280 characters of non-blank UTF-8 text on one line,
-// so fail loudly instead of submitting an entry the gate would refuse.
-if (
-  LINE.length < 1 ||
-  LINE.length > 280 ||
-  LINE.trim().length === 0 ||
-  LINE.includes("\n") ||
-  LINE.includes("\r")
-) {
-  throw new Error(`entry line must be one line of 1-280 non-blank characters, got ${LINE.length}`);
+if (!ENTRY || ENTRY.length === 0) {
+  throw new Error("entry must not be empty");
+}
+if (ENTRY.length > 280) {
+  throw new Error(`entry is ${ENTRY.length} characters, over the 280 limit`);
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("entry must be a single line");
 }
 
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+writeFileSync("/output/entry.txt", ENTRY, "utf8");
+console.log(`wrote /output/entry.txt (${ENTRY.length} characters)`);
