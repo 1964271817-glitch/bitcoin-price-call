@@ -16,6 +16,19 @@ if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
   throw new Error("entry must be a single line");
 }
 
+// Prediction must name a USD price (e.g. $53,800) and the target time.
+const priceMatch = ENTRY.match(/\$([\d,]+(?:\.\d+)?)/);
+if (!priceMatch) {
+  throw new Error("entry must include a USD price like $53,800");
+}
+const price = Number(priceMatch[1].replace(/,/g, ""));
+if (!Number.isFinite(price) || price <= 0) {
+  throw new Error(`entry price must be a positive finite number, got ${priceMatch[1]}`);
+}
+if (!ENTRY.includes("21:00 WIB")) {
+  throw new Error('entry must include the target time "21:00 WIB"');
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
 console.log(`wrote /output/entry.txt (${ENTRY.length} characters)`);
